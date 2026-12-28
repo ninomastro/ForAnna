@@ -200,8 +200,8 @@ const JOBS = P.filter((p, i) => P.findIndex(q => q.nome === p.nome) === i && !['
 let ac; const FREQ = [196, 293.66, 440, 659.26], buf = {};
 const pluck = (i, v = 1, f = FREQ[i], when = 0) => { STR[i].a = .34 * v; STR[i].t = 0; if (!ac || ac.state !== 'running') return; const sr = ac.sampleRate, key = f | 0; if (!buf[key]) { const n = sr * 2.4 | 0, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), N = Math.floor(sr / f); let q = 0; for (let j = 0; j < N; j++) { q = q * .45 + (Math.random() * 2 - 1) * .55; d[j] = q; } for (let j = N; j < n; j++) d[j] = .4982 * (d[j - N] + d[j - N + 1]); for (let j = 0; j < n; j++) d[j] *= Math.min(1, (n - j) / (sr * .3)); buf[key] = b; }
   const s = ac.createBufferSource(), g = ac.createGain(), b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(); s.buffer = buf[key]; s.playbackRate.value = f * (Math.floor(sr / f) - .5) / sr; b1.type = b2.type = 'peaking'; b1.frequency.value = 280; b1.gain.value = 6; b2.frequency.value = 480; b2.gain.value = 5; g.gain.value = .5 * v; s.connect(b1).connect(b2).connect(g).connect(ac.destination); s.start(ac.currentTime + when); };
-// Čajkovskij, Lo schiaccianoci, Danza della Fata Confetto: le prime dieci note [frequenza, durata in ottavi]
-const ARIA = [[783.99, .5], [659.26, .5], [783.99, 1], [739.99, 1], [622.25, 1], [659.26, 1], [587.33, .5], [587.33, .5], [587.33, 1], [554.37, 2]], OTTAVO = 340;
+// Čajkovskij, Lo schiaccianoci, Danza della Fata Confetto: la prima frase intera, venti note [frequenza, durata in ottavi]
+const ARIA = [[783.99, .5], [659.26, .5], [783.99, 1], [739.99, 1], [622.25, 1], [659.26, 1], [587.33, .5], [587.33, .5], [587.33, 1], [554.37, .5], [554.37, .5], [554.37, 1], [523.25, .5], [523.25, .5], [523.25, 1], [493.88, .5], [659.26, .5], [523.25, .5], [659.26, .5], [493.88, 2]], OTTAVO = 340;
 let turno = 0, coda = [];
 const zitto = () => { coda.forEach(clearTimeout); coda = []; };
 const suona = () => { zitto(); turno = 0; let q = 0; for (const [f, d] of ARIA) { coda.push(setTimeout(() => pluck(f > 650 ? 3 : 2, .85, f), q * OTTAVO)); q += d; } };
