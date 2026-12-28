@@ -2,43 +2,62 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>I regali di Anna</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--ink:#4a3324}
+:root{color-scheme:light;--bg:#e4e4e2;--ink:#232529;--soft:#5b5e64;--card:#f8f8f6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:var(--ink);font:600 17px/1.4 Mali,"Comic Sans MS",cursive;background:#7fa65a;overflow-x:clip}
-header{position:relative;background:linear-gradient(#f6cf63,#fdebb4);padding:clamp(36px,8vh,84px) 20px clamp(120px,20vh,190px);text-align:center;overflow:hidden}
-h1{position:relative;margin:0 auto;font-size:clamp(36px,6.4vw,60px);line-height:1.08;font-weight:700;max-width:11em;text-wrap:balance}
-header svg{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:max(100%,900px);height:auto;display:block}
-main{flex:1;position:relative;margin-top:clamp(-130px,-13vh,-80px);padding:0 16px 56px}
-ul{list-style:none;margin:0 auto;padding:0;max-width:1080px;display:flex;flex-wrap:wrap;justify-content:center;gap:60px clamp(20px,5vw,64px)}
-li{width:min(270px,100%)}
-.g{display:block;text-align:center;color:inherit;text-decoration:none;border-radius:22px}
-.g:focus-visible{outline:4px solid var(--ink);outline-offset:6px}
-.g svg{display:block;width:min(230px,70vw);margin:auto;overflow:visible}
-.lid{transform-origin:200px 88px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.pop{opacity:0;transform:translateY(40px);transition:.4s}
-a.g:hover .lid{transform:translateY(-8px) rotate(3deg)}
-.g.open .lid{transform:translateY(-46px) rotate(20deg)}
-.g.open .pop{opacity:1;transform:none}
-.tag{display:block;margin:-10px auto 0;position:relative;background:#fffaf0;border-radius:18px;padding:14px 16px 16px;box-shadow:0 4px 0 #3f5e3066}
-b{display:block;font-size:22px;line-height:1.2}
-.tag span{display:block;margin-top:4px}
-small{display:block;font-size:14px;margin-top:8px;color:#7a5a45}
-.new{position:absolute;right:-6px;top:-16px;background:#c93e5e;color:#fff;border-radius:14px;padding:3px 12px;font-style:normal;font-size:15px;transform:rotate(6deg)}
-div.g svg{filter:saturate(.45)}
+body{margin:0;background:radial-gradient(circle at 66% 38%,#f1f1ef,#dcdcda 78%) fixed var(--bg);color:var(--ink);font:400 16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1{margin:0;font-size:clamp(38px,5vw,68px);line-height:1;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+#palco{position:relative;height:72svh;min-height:440px}
+#scena{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-6px}
+#regali{position:relative;padding:28px 20px 0;pointer-events:none}
+#lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;perspective:900px}
+#lista>*{pointer-events:auto}
+.g{display:grid;grid-template-columns:74px 1fr 22px;gap:16px;align-items:center;padding:14px 18px 14px 14px;background:var(--card);border-radius:18px;color:inherit;text-decoration:none;box-shadow:0 1px 0 #fff inset,0 10px 26px -14px #23252966;transform:rotateX(calc(var(--y,0)*-7deg)) rotateY(calc(var(--x,0)*7deg));transition:transform .25s,box-shadow .25s}
+a.g:hover{box-shadow:0 1px 0 #fff inset,0 22px 36px -18px #23252999}
+.g svg{display:block;width:74px;overflow:visible}
+.lid{transform-origin:62px 26px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+a.g:hover .lid{transform:translateY(-6px) rotate(5deg)}
+.g.open .lid{transform:translate(8px,-20px) rotate(26deg)}
+b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.g span span{display:block;color:var(--soft);margin-top:2px}
+small{display:block;font-size:14px;color:var(--soft);margin-top:5px}
+small em{font-style:normal;font-weight:600;color:var(--ink)}
+.g .fr{width:22px;transition:transform .25s}a.g:hover .fr{transform:translateX(5px)}
+#banco{position:absolute;left:20px;right:20px;bottom:14px;display:grid;grid-template-columns:48px 1fr;gap:2px 14px;align-items:center}
+#banco p{grid-column:2;margin:0;min-height:24px;line-height:1.3}
+#nome{font-weight:600}#nota{color:var(--soft)}
+button{grid-row:1/3;width:48px;height:48px;border:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer}
+button svg{width:22px;fill:currentColor}button path{display:none}
+[data-s=via] .v,[data-s=pausa] .p,[data-s=smonta] .s{display:block}
+input{appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p,0%),#b8b9ba var(--p,0%))}
+input::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p,0%),#b8b9ba var(--p,0%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink)}
+input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
+:focus-visible{outline:3px solid #8a4a1f;outline-offset:3px}
+#pezzo{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;white-space:nowrap}
+[hidden]{display:none!important}
+.senza3d #palco{display:none}
+@media(max-width:899px){main{display:flex;flex-direction:column;padding-bottom:36px}#regali{display:contents}h1{order:0;padding:28px 20px 4px}#palco{order:1}#lista{order:2;padding:22px 16px 0}}
+@media(min-width:900px){main{min-height:100svh}#palco{position:fixed;inset:0;height:auto}#regali{width:clamp(340px,32vw,460px);min-height:100svh;padding:48px 0 48px clamp(28px,4vw,64px);display:flex;flex-direction:column;justify-content:center;gap:36px}#banco{left:calc(clamp(340px,32vw,460px) + 60px);right:48px;bottom:26px;max-width:620px;margin:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header>
-<svg viewBox="0 0 1200 420" aria-hidden="true">
-<circle cx="600" cy="250" r="190" fill="#fff2c2"/><circle cx="600" cy="250" r="206" fill="none" stroke="#fff2c2" stroke-width="12" stroke-dasharray="5 22" stroke-linecap="round"/>
-<path d="M0 290C180 215 330 260 520 285S900 330 1200 235V420H0Z" fill="#c9d796"/><path d="M0 290C180 215 330 260 520 285S900 330 1200 235" fill="none" stroke="#e4ebb9" stroke-width="5" stroke-dasharray="16 9"/>
-<path d="M0 345C220 300 420 370 640 335S1010 295 1200 345V420H0Z" fill="#a3c277"/><path d="M0 345C220 300 420 370 640 335S1010 295 1200 345" fill="none" stroke="#c6da9b" stroke-width="5" stroke-dasharray="16 9"/>
-<path d="M0 392C300 372 700 408 1200 382V420H0Z" fill="#7fa65a"/>
-</svg>
+<main>
+<div id="palco">
+<canvas id="scena" tabindex="0" aria-label="Violino in 3D che si costruisce da solo. Trascina per girarlo, passa sulle corde per suonarle; da tastiera, frecce per girare e tasti da 1 a 4 per le corde"></canvas>
+<div id="pezzo" hidden></div>
+<div id="banco">
+<button id="via" data-s="pausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path class="v" d="M8 5l11 7-11 7z"/><path class="p" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="s" d="M12 5V1.500L6.500 6 12 10.500V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+<input id="tempo" type="range" min="0" value="0" aria-label="Dal disegno al violino finito">
+<p><span id="nome"></span> <span id="nota"></span></p>
+</div>
+</div>
+<div id="regali">
 <h1>Anna, scegli il tuo regalo</h1>
-</header>
-<main><ul id="lista"></ul></main>
+<ul id="lista"></ul>
+</div>
+</main>
 <script src="regali.js"></script>
 <script>
 {
@@ -46,25 +65,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const colore=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c)?c:d;
 const giorno=s=>{const[a,m,g]=s.split('-').map(Number);return new Date(a,m-1,g||1)};
 let aperti=[];try{aperti=JSON.parse(localStorage.getItem('regali-aperti'))||[]}catch{}
-const pacco=r=>{const c=colore(r.carta,'#e0647f'),n=colore(r.nastro,'#fff2c2');return`<svg viewBox="0 0 230 226" aria-hidden="true">
-<ellipse cx="115" cy="214" rx="104" ry="11" fill="#2f4f2a55"/>
-<text class="pop" x="115" y="76" font-size="62" text-anchor="middle">${esc(r.simbolo)}</text>
-<rect x="28" y="88" width="174" height="124" rx="9" fill="${c}"/><rect x="28" y="88" width="174" height="20" fill="#0002"/><path d="M160 88h33a9 9 0 0 1 9 9v106a9 9 0 0 1-9 9h-33z" fill="#0001"/>
-<rect x="100" y="88" width="30" height="124" fill="${n}"/><path d="M105 90v120M125 90v120M38 118v84h52M192 118v84h-52" fill="none" stroke="#fff9" stroke-width="2.500" stroke-dasharray="8 6"/>
-<circle cx="115" cy="156" r="31" fill="#fffaf0"/><text x="115" y="169" font-size="36" text-anchor="middle">${esc(r.simbolo)}</text>
-<g class="lid"><path d="M112 62C70 8 34 34 58 54c12 10 38 10 54 8zM118 62c42-54 78-28 54-8-12 10-38 10-54 8z" fill="${n}" stroke="#0003" stroke-width="2.500"/>
-<rect x="18" y="60" width="194" height="36" rx="8" fill="${c}"/><rect x="18" y="60" width="194" height="13" rx="6" fill="#fff3"/><rect x="99" y="60" width="32" height="36" fill="${n}"/><path d="M28 88h64M138 88h64" stroke="#fff9" stroke-width="2.500" stroke-dasharray="8 6"/><rect x="101" y="46" width="28" height="22" rx="9" fill="${n}" stroke="#0003" stroke-width="2.500"/></g></svg>`};
+const pacco=(r,q)=>{const c=colore(r.carta,'#555'),n=colore(r.nastro,'#ddd');return`<svg viewBox="0 0 74 74" aria-hidden="true"><ellipse cx="37" cy="69" rx="32" ry="4" fill="#0002"/><rect x="9" y="30" width="56" height="38" rx="4" fill="${c}"/><rect x="9" y="30" width="56" height="6" fill="#0003"/><rect x="32" y="30" width="10" height="38" fill="${n}"/><circle cx="37" cy="50" r="11.500" fill="#fff"/><text x="37" y="55" font-size="14" text-anchor="middle">${q?'?':esc(r.simbolo)}</text><g class="lid"><path d="M36 20C20 0 9 11 18 17c5 4 12 4 18 3zM38 20C54 0 65 11 56 17c-5 4-12 4-18 3z" fill="${n}"/><rect x="5" y="19" width="64" height="13" rx="4" fill="${c}"/><rect x="5" y="19" width="64" height="4" rx="2" fill="#fff4"/><rect x="31.500" y="19" width="11" height="13" fill="${n}"/></g></svg>`};
 const mese=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'}),pieno=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long',year:'numeric'});
 const ul=document.getElementById('lista'),ora=new Date;
 ul.innerHTML=REGALI.filter(r=>!r.nascosto).sort((a,b)=>b.data.localeCompare(a.data)).map(r=>{
  const d=giorno(r.data),chiuso=d>ora,nuovo=!chiuso&&!aperti.includes(r.pagina);
- const dentro=pacco(r)+`<span class="tag">${nuovo?'<em class="new">Da aprire</em>':''}<b>${chiuso?'Un nuovo regalo':esc(r.titolo)}</b>${chiuso?'':`<span>${esc(r.frase)}</span>`}<small>${chiuso?'Si apre il '+pieno.format(d):mese.format(d)}</small></span>`;
- return`<li>${chiuso?`<div class="g">${dentro.replaceAll(esc(r.simbolo),'?')}</div>`:`<a class="g" href="${esc(r.pagina)}">${dentro}</a>`}</li>`}).join('');
+ const testo=chiuso?`<b>Un nuovo regalo</b><small>Si apre il ${pieno.format(d)}</small>`:`<b>${esc(r.titolo)}</b><span>${esc(r.frase)}</span><small>${mese.format(d)}${nuovo?', <em>da aprire</em>':''}</small>`;
+ return`<li>${chiuso?`<div class="g">${pacco(r,1)}<span>${testo}</span></div>`:`<a class="g" href="${esc(r.pagina)}">${pacco(r)}<span>${testo}</span><svg class="fr" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h15M12 5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`}</li>`}).join('');
+ul.addEventListener('pointermove',e=>{const g=e.target.closest('.g');if(!g||e.pointerType!='mouse')return;const r=g.getBoundingClientRect();g.style.setProperty('--x',(e.clientX-r.left)/r.width*2-1);g.style.setProperty('--y',(e.clientY-r.top)/r.height*2-1)});
+ul.addEventListener('pointerout',e=>{const g=e.target.closest('.g');if(g&&!g.contains(e.relatedTarget)){g.style.setProperty('--x',0);g.style.setProperty('--y',0)}});
 ul.addEventListener('click',e=>{const a=e.target.closest('a.g');if(!a)return;
  const p=a.getAttribute('href');if(!aperti.includes(p))aperti.push(p);try{localStorage.setItem('regali-aperti',JSON.stringify(aperti))}catch{}
  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
- e.preventDefault();a.classList.add('open');setTimeout(()=>location.href=a.href,650)});
-// tornando indietro i pacchi si richiudono e l'etichetta "Da aprire" sparisce
+ e.preventDefault();a.classList.add('open');window.violino?.accordo();setTimeout(()=>location.href=a.href,700)});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 }
-</script></body></html>
+</script>
+<script src="lib/three.min.js"></script>
+<script src="violino.js"></script>
+</body></html>
