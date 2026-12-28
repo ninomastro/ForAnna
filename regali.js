@@ -11,6 +11,10 @@
     simbolo   il disegnino sul pacco (una emoji)
     carta     colore del pacco        nastro   colore del nastro
     nascosto  true per non mostrarlo
+    giaAperto true se Anna lo conosce già: mostra subito titolo e frase
+
+    Finché Anna non lo apre, un regalo si presenta come "Nuovo regalo" con l'etichetta NEW.
+    Dopo che lo ha aperto compaiono titolo e frase, e quando la data è passata l'etichetta diventa OLD.
 */
 const REGALI = [
   {
@@ -27,6 +31,7 @@ const REGALI = [
     frase: "Il tuo biglietto, con una sorpresa da scegliere",
     data: "2026-06-15",
     pagina: "regali/compleanno.html",
+    giaAperto: true,
     simbolo: "🎂",
     carta: "#3f4a86",
     nastro: "#f3c14b"

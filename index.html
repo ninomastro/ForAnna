@@ -11,7 +11,7 @@ h1{margin:0;font-size:clamp(38px,5vw,68px);line-height:1;font-weight:500;letter-
 #palco{position:relative;height:72svh;min-height:440px}
 #scena{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-6px}
 #regali{position:relative;padding:28px 20px 0;pointer-events:none}
-#lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;perspective:900px}
+#lista{list-style:none;margin:0;padding:0;display:grid;gap:22px;perspective:900px}
 #lista>*{pointer-events:auto}
 .g{display:grid;grid-template-columns:74px 1fr 22px;gap:16px;align-items:center;padding:14px 18px 14px 14px;background:var(--card);border-radius:18px;color:inherit;text-decoration:none;box-shadow:0 1px 0 #fff inset,0 10px 26px -14px #23252966;transform:rotateX(calc(var(--y,0)*-7deg)) rotateY(calc(var(--x,0)*7deg));transition:transform .25s,box-shadow .25s}
 a.g:hover{box-shadow:0 1px 0 #fff inset,0 22px 36px -18px #23252999}
@@ -22,7 +22,10 @@ a.g:hover .lid{transform:translateY(-6px) rotate(5deg)}
 b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
 .g span span{display:block;color:var(--soft);margin-top:2px}
 small{display:block;font-size:14px;color:var(--soft);margin-top:5px}
-small em{font-style:normal;font-weight:600;color:var(--ink)}
+.g{position:relative}
+/* nastro adesivo con i bordi strappati */
+.g i{position:absolute;left:-12px;top:-11px;z-index:1;padding:4px 20px;font:600 15px/1.3 "Hanken Grotesk",sans-serif;letter-spacing:.04em;transform:rotate(-9deg);color:#3a2d12;background:linear-gradient(180deg,#fff5,#fff0 30%,#0000000d),#f2cf63e6;clip-path:polygon(0 0,4% 14%,1% 28%,5% 43%,1% 58%,4% 72%,0 86%,3% 100%,97% 100%,100% 87%,96% 73%,99% 58%,95% 43%,99% 28%,96% 14%,100% 0)}
+.g i.old{color:#4b463c;background:linear-gradient(180deg,#fff5,#fff0 30%,#0000000d),#cdc3ade6}
 .g .fr{width:22px;transition:transform .25s}a.g:hover .fr{transform:translateX(5px)}
 #banco{position:absolute;left:20px;right:20px;bottom:14px;display:grid;grid-template-columns:48px 1fr;gap:2px 14px;align-items:center}
 #banco p{grid-column:2;margin:0;min-height:24px;line-height:1.3}
@@ -45,7 +48,7 @@ input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;backgr
 </style></head><body>
 <main>
 <div id="palco">
-<canvas id="scena" tabindex="0" aria-label="Violino in 3D che si costruisce da solo. Trascina per girarlo, passa sulle corde per suonarle; da tastiera, frecce per girare e tasti da 1 a 4 per le corde"></canvas>
+<canvas id="scena" tabindex="0" aria-label="Violino in 3D che si costruisce da solo. Trascina per girarlo, toccalo per ascoltare lo Schiaccianoci o passa sulle corde per suonarlo tu; da tastiera, frecce per girare, Invio per ascoltare e tasti da 1 a 4 per le corde"></canvas>
 <div id="pezzo" hidden></div>
 <div id="banco">
 <button id="via" data-s="pausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path class="v" d="M8 5l11 7-11 7z"/><path class="p" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="s" d="M12 5V1.500L6.500 6 12 10.500V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
@@ -54,7 +57,7 @@ input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;backgr
 </div>
 </div>
 <div id="regali">
-<h1>Anna, scegli il tuo regalo</h1>
+<h1>Anna, apri il tuo regalo</h1>
 <ul id="lista"></ul>
 </div>
 </main>
@@ -69,9 +72,10 @@ const pacco=(r,q)=>{const c=colore(r.carta,'#555'),n=colore(r.nastro,'#ddd');ret
 const mese=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'}),pieno=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long',year:'numeric'});
 const ul=document.getElementById('lista'),ora=new Date;
 ul.innerHTML=REGALI.filter(r=>!r.nascosto).sort((a,b)=>b.data.localeCompare(a.data)).map(r=>{
- const d=giorno(r.data),chiuso=d>ora,nuovo=!chiuso&&!aperti.includes(r.pagina);
- const testo=chiuso?`<b>Un nuovo regalo</b><small>Si apre il ${pieno.format(d)}</small>`:`<b>${esc(r.titolo)}</b><span>${esc(r.frase)}</span><small>${mese.format(d)}${nuovo?', <em>da aprire</em>':''}</small>`;
- return`<li>${chiuso?`<div class="g">${pacco(r,1)}<span>${testo}</span></div>`:`<a class="g" href="${esc(r.pagina)}">${pacco(r)}<span>${testo}</span><svg class="fr" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h15M12 5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`}</li>`}).join('');
+ const d=giorno(r.data),chiuso=d>ora,visto=r.giaAperto||aperti.includes(r.pagina),nuovo=!chiuso&&!visto,vecchio=visto&&d<new Date(ora.getFullYear(),ora.getMonth(),ora.getDate());
+ const testo=chiuso?`<b>Un nuovo regalo</b><small>Si apre il ${pieno.format(d)}</small>`:nuovo?`<b>Nuovo regalo</b><small>${mese.format(d)}</small>`:`<b>${esc(r.titolo)}</b><span>${esc(r.frase)}</span><small>${mese.format(d)}</small>`;
+ const nastro=nuovo?'<i>NEW</i>':vecchio?'<i class="old">OLD</i>':'';
+ return`<li>${chiuso?`<div class="g">${pacco(r,1)}<span>${testo}</span></div>`:`<a class="g" href="${esc(r.pagina)}">${nastro}${pacco(r,nuovo)}<span>${testo}</span><svg class="fr" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h15M12 5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`}</li>`}).join('');
 ul.addEventListener('pointermove',e=>{const g=e.target.closest('.g');if(!g||e.pointerType!='mouse')return;const r=g.getBoundingClientRect();g.style.setProperty('--x',(e.clientX-r.left)/r.width*2-1);g.style.setProperty('--y',(e.clientY-r.top)/r.height*2-1)});
 ul.addEventListener('pointerout',e=>{const g=e.target.closest('.g');if(g&&!g.contains(e.relatedTarget)){g.style.setProperty('--x',0);g.style.setProperty('--y',0)}});
 ul.addEventListener('click',e=>{const a=e.target.closest('a.g');if(!a)return;

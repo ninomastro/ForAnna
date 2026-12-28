@@ -149,7 +149,7 @@ const paint = k => { const g = sg; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle
   for (const s of S) { const u = cl((k - s.a) / (s.b - s.a)); if (!u) continue; const n = u * (s.p.length - 1), m = Math.floor(n), q = s.p.slice(0, m + 1); if (m < s.p.length - 1) q.push([0, 1].map(j => mix(s.p[m][j], s.p[m + 1][j], n - m))); g.strokeStyle = s.c; g.lineWidth = s.w; g.setLineDash(s.dash || []); trace(g, q); g.stroke(); } g.setLineDash([]);
   const say = (t, x, y, sz, r, a, al = 'center') => { g.save(); g.globalAlpha = cl((k - a) * 12); g.translate(x, y); g.scale(1, -1); g.rotate(r); g.fillStyle = INK; g.font = `500 ${sz}px "Hanken Grotesk",sans-serif`; g.textAlign = al; g.fillText(t, 0, 0); g.restore(); };
   dims.forEach(d => d.v ? say(d.txt, d.x - .5, d.y, 1.15, -PI / 2, d.a) : say(d.txt, d.x, d.y + .45, 1.15, 0, d.a));
-  say('Riccio', 16, 43.8, 1.05, 0, .7); say('Bombatura', 16, -3, 1.05, 0, .72); say('Violino per Anna', -20.8, 60.2, 1.7, 0, .05, 'left'); say('scala 1:1, misure in mm', -20.8, 58.4, 1.05, 0, .1, 'left'); sheetT.needsUpdate = true; };
+  say('Riccio', 16, 43.8, 1.05, 0, .7); say('Bombatura', 16, -3, 1.05, 0, .72); say('Violino', -20.8, 60.2, 1.7, 0, .05, 'left'); say('scala 1:1, misure in mm', -20.8, 58.4, 1.05, 0, .1, 'left'); sheetT.needsUpdate = true; };
 const WALL = -9, paper = new T.Mesh(new T.PlaneGeometry(PW, PH), new T.MeshBasicMaterial({ map: sheetT, transparent: true, toneMapped: false })); paper.position.set(0, 27.5, WALL - .1); scene.add(paper);
 const wall = new T.Mesh(new T.PlaneGeometry(500, 300), new T.ShadowMaterial({ opacity: .17 })); wall.position.set(0, 27.5, WALL); wall.receiveShadow = true; wall.renderOrder = 1; scene.add(wall);
 
@@ -198,8 +198,15 @@ const JOBS = P.filter((p, i) => P.findIndex(q => q.nome === p.nome) === i && !['
 
 /* ---------- corde che suonano ---------- */
 let ac; const FREQ = [196, 293.66, 440, 659.26], buf = {};
-const pluck = (i, v = 1, f = FREQ[i], when = 0) => { STR[i].a = .34 * v; STR[i].t = 0; if (!ac || ac.state !== 'running') return; const sr = ac.sampleRate, key = f | 0; if (!buf[key]) { const n = sr * 2.4 | 0, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), N = Math.round(sr / f); let q = 0; for (let j = 0; j < N; j++) { q = q * .45 + (Math.random() * 2 - 1) * .55; d[j] = q; } for (let j = N; j < n; j++) d[j] = .4982 * (d[j - N] + d[j - N + 1]); for (let j = 0; j < n; j++) d[j] *= Math.min(1, (n - j) / (sr * .3)); buf[key] = b; }
-  const s = ac.createBufferSource(), g = ac.createGain(), b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(); s.buffer = buf[key]; b1.type = b2.type = 'peaking'; b1.frequency.value = 280; b1.gain.value = 6; b2.frequency.value = 480; b2.gain.value = 5; g.gain.value = .5 * v; s.connect(b1).connect(b2).connect(g).connect(ac.destination); s.start(ac.currentTime + when); };
+const pluck = (i, v = 1, f = FREQ[i], when = 0) => { STR[i].a = .34 * v; STR[i].t = 0; if (!ac || ac.state !== 'running') return; const sr = ac.sampleRate, key = f | 0; if (!buf[key]) { const n = sr * 2.4 | 0, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), N = Math.floor(sr / f); let q = 0; for (let j = 0; j < N; j++) { q = q * .45 + (Math.random() * 2 - 1) * .55; d[j] = q; } for (let j = N; j < n; j++) d[j] = .4982 * (d[j - N] + d[j - N + 1]); for (let j = 0; j < n; j++) d[j] *= Math.min(1, (n - j) / (sr * .3)); buf[key] = b; }
+  const s = ac.createBufferSource(), g = ac.createGain(), b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(); s.buffer = buf[key]; s.playbackRate.value = f * (Math.floor(sr / f) - .5) / sr; b1.type = b2.type = 'peaking'; b1.frequency.value = 280; b1.gain.value = 6; b2.frequency.value = 480; b2.gain.value = 5; g.gain.value = .5 * v; s.connect(b1).connect(b2).connect(g).connect(ac.destination); s.start(ac.currentTime + when); };
+// Čajkovskij, Lo schiaccianoci, Danza della Fata Confetto: le prime dieci note [frequenza, durata in ottavi]
+const ARIA = [[783.99, .5], [659.26, .5], [783.99, 1], [739.99, 1], [622.25, 1], [659.26, 1], [587.33, .5], [587.33, .5], [587.33, 1], [554.37, 2]], OTTAVO = 340;
+let turno = 0, coda = [];
+const zitto = () => { coda.forEach(clearTimeout); coda = []; };
+const suona = () => { zitto(); turno = 0; let q = 0; for (const [f, d] of ARIA) { coda.push(setTimeout(() => pluck(f > 650 ? 3 : 2, .85, f), q * OTTAVO)); q += d; } };
+// sfiorando le corde si suona la stessa melodia, una nota alla volta
+const nota1 = (i, v) => { zitto(); pluck(i, v, ARIA[turno][0]); turno = (turno + 1) % ARIA.length; };
 const wake = () => { try { ac ??= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch {} };
 const vibrate = dt => { for (const s of STR) { if (s.a < .003) { if (s.a) { s.g.attributes.position.array.set(s.base); s.g.attributes.position.needsUpdate = true; s.a = 0; } continue; } s.t += dt; s.a *= Math.exp(-dt * 2.1); const p = s.g.attributes.position.array, w = Math.cos(s.t * (62 + s.i * 9)) * s.a; for (let i = 0; i < p.length; i += 3) p[i] = s.base[i] + w * Math.sin(PI * cl((s.base[i + 1] - BY) / (NY - BY))); s.g.attributes.position.needsUpdate = true; } };
 
@@ -207,18 +214,18 @@ const vibrate = dt => { for (const s of STR) { if (s.a < .003) { if (s.a) { s.g.
 const $ = i => document.getElementById(i), bar = $('tempo'), nome = $('nome'), nota = $('nota'), play = $('via'), tip = $('pezzo'); let run = true, dir = 1, last = 0, told = '';
 bar.max = END; bar.step = .01;
 const tell = (a, b) => { if (told !== a) { told = a; nome.textContent = a; nota.textContent = b; } };
-const caption = () => { if (t < DRAW) return tell('Il disegno', 'tutto comincia da un foglio di carta'); if (t < DRAW + 1.8) return tell('I pezzi', 'si staccano dal foglio'); if (t < ASM) return tell('Il legno', 'la matita diventa abete, acero ed ebano'); if (t >= END - .3) return tell('Pronto da suonare', 'passa sulle corde, trascina per girarlo'); let c = P[0]; for (const p of P) if (t >= seat(p) - .1) c = p; tell(c.nome, c.nota); };
+const caption = () => { if (t < DRAW) return tell('Il disegno', 'tutto comincia da un foglio di carta'); if (t < DRAW + 1.8) return tell('I pezzi', 'si staccano dal foglio'); if (t < ASM) return tell('Il legno', 'la matita diventa abete, acero ed ebano'); if (t >= END - .3) return tell('Pronto da suonare', 'toccalo per ascoltare lo Schiaccianoci'); let c = P[0]; for (const p of P) if (t >= seat(p) - .1) c = p; tell(c.nome, c.nota); };
 const ui = () => { bar.value = t; bar.style.setProperty('--p', t / END * 100 + '%'); play.dataset.s = run ? 'pausa' : t >= END ? 'smonta' : 'via'; play.setAttribute('aria-label', run ? 'Pausa' : t >= END ? 'Rivedi dall\'inizio' : 'Riprendi'); };
 play.onclick = () => { wake(); if (!run && t >= END) { dir = -3.2; run = true; } else run = !run; ui(); };
 bar.oninput = () => { run = false; dir = 1; t = +bar.value; ui(); };
 const rect = () => stage.getBoundingClientRect(); let drag = null, lp = null;
-const strum = (x, y) => { const now = [x, y]; if (lp && t >= END - .3) STR.forEach((s, i) => { const [a, b] = SX[i], q = [[a, NY, nz(a)], [b, BY, bz(b)]].map(v => { const u = strings.g.localToWorld(V(...v)).project(cam); return [(u.x + 1) / 2 * W, (1 - u.y) / 2 * H]; }), side = p => (q[1][0] - q[0][0]) * (p[1] - q[0][1]) - (q[1][1] - q[0][1]) * (p[0] - q[0][0]), k = (y - q[0][1]) / (q[1][1] - q[0][1]); if (k > .02 && k < .98 && side(lp) * side(now) < 0) pluck(i, cl(.45 + Math.hypot(x - lp[0], y - lp[1]) / 90, .45, 1)); }); lp = now; };
+const strum = (x, y) => { const now = [x, y]; if (lp && t >= END - .3) STR.forEach((s, i) => { const [a, b] = SX[i], q = [[a, NY, nz(a)], [b, BY, bz(b)]].map(v => { const u = strings.g.localToWorld(V(...v)).project(cam); return [(u.x + 1) / 2 * W, (1 - u.y) / 2 * H]; }), side = p => (q[1][0] - q[0][0]) * (p[1] - q[0][1]) - (q[1][1] - q[0][1]) * (p[0] - q[0][0]), k = (y - q[0][1]) / (q[1][1] - q[0][1]); if (k > .02 && k < .98 && side(lp) * side(now) < 0) nota1(i, cl(.45 + Math.hypot(x - lp[0], y - lp[1]) / 90, .45, 1)); }); lp = now; };
 const ray = new T.Raycaster(), hit = (x, y) => { ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam); const h = ray.intersectObjects(P.filter(p => p.g.visible).flatMap(p => p.g.children.filter(c => c.isMesh)), false)[0]; return h && h.object.userData.p; };
 let lastTip = 0; const point = (x, y, n) => { if (n - lastTip < 90) return; lastTip = n; const p = t > DRAW + 1 && !drag ? hit(x, y) : null; tip.hidden = !p; if (p) { tip.textContent = p.nome; tip.style.transform = `translate(${Math.min(x + 16, W - 150)}px,${y + 14}px)`; } stage.style.cursor = drag ? 'grabbing' : p ? 'grab' : ''; };
-stage.addEventListener('pointerdown', e => { wake(); drag = [e.clientX, e.clientY]; const r = rect(); lp = [e.clientX - r.left, e.clientY - r.top]; tip.hidden = true; const near = t >= END - .3 && hit(...lp); drag.str = near && ['Le corde', 'La tastiera', 'Il ponticello'].includes(near.nome); try { stage.setPointerCapture(e.pointerId); } catch {} });
+stage.addEventListener('pointerdown', e => { wake(); drag = [e.clientX, e.clientY]; drag.da = [e.clientX, e.clientY]; const r = rect(); lp = [e.clientX - r.left, e.clientY - r.top]; tip.hidden = true; const near = t >= END - .3 && hit(...lp); drag.str = near && ['Le corde', 'La tastiera', 'Il ponticello'].includes(near.nome); try { stage.setPointerCapture(e.pointerId); } catch {} });
 addEventListener('pointermove', e => { const r = rect(), x = e.clientX - r.left, y = e.clientY - r.top; px = cl(x / W * 2 - 1, -1, 1); py = cl(y / H * 2 - 1, -1, 1); if (drag && !drag.str) { const d = e.clientX - drag[0]; yaw += d * .008; vy = d * .008; pitch = cl(pitch + (e.clientY - drag[1]) * .004, -.6, .6); drag[0] = e.clientX; drag[1] = e.clientY; } else if (e.target === stage || drag) { strum(x, y); if (e.pointerType === 'mouse') point(x, y, performance.now()); } else { lp = null; tip.hidden = true; } });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { drag = null; lp = null; });
-stage.addEventListener('keydown', e => { const d = { ArrowLeft: -.15, ArrowRight: .15 }[e.key]; if (d) { yaw += d; e.preventDefault(); } const i = '1234'.indexOf(e.key); if (i >= 0 && t >= END - .3) { wake(); pluck(i); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (n === 'pointerup' && drag && t >= END - .3 && Math.hypot(e.clientX - drag.da[0], e.clientY - drag.da[1]) < 7) { const r = rect(); if (hit(e.clientX - r.left, e.clientY - r.top)) suona(); } drag = null; lp = null; });
+stage.addEventListener('keydown', e => { const d = { ArrowLeft: -.15, ArrowRight: .15 }[e.key]; if (d) { yaw += d; e.preventDefault(); } const i = '1234'.indexOf(e.key); if (i >= 0 && t >= END - .3) { wake(); nota1(i, .8); } if (e.key === 'Enter' && t >= END - .3) { wake(); suona(); } });
 
 let qual = 1, slow = 0; const size = () => { W = stage.clientWidth; H = stage.clientHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2) * qual); gl.setSize(W, H, false); const s = $('regali'); cx = innerWidth >= 900 ? (s.getBoundingClientRect().right / W + 1) / 2 : .5; };
 addEventListener('resize', size); document.fonts?.ready.then(() => { drawn = -1; });
@@ -226,11 +233,11 @@ const frame = n => { const dt = Math.min(.05, (n - last) / 1000); last = n; cons
   // dispositivo lento: meno pixel, stessa scena
   slow = dt > .03 ? slow + dt : Math.max(0, slow - dt * .5); if (slow > 1.2 && qual > .55) { qual *= .75; slow = 0; size(); }
   if (run) { t += dt * dir; if (t <= 0 && dir < 0) { t = 0; dir = 1; } if (t >= END) { t = END; run = false; } ui(); }
-  if (was < END - .5 && t >= END - .5 && dir > 0) [0, 1, 2, 3].forEach(i => setTimeout(() => pluck(i, .7), i * 170));
+  if (was < END - .5 && t >= END - .5 && dir > 0) suona();
   if (!drag) { yaw += vy; vy *= .94; if (!still && Math.abs(vy) < .0005) { const turn = Math.round(yaw / (2 * PI)) * 2 * PI; yaw = mix(yaw, turn, dt * .25); pitch = mix(pitch, 0, dt * .4); } }
   caption(); vibrate(dt); pose(n / 1000); gl.render(scene, cam); requestAnimationFrame(frame); };
 let seen; try { seen = sessionStorage.getItem('violino'); sessionStorage.setItem('violino', 1); } catch {}
 if (still || seen) { t = END; run = false; }
-window.violino = { vibra: () => STR.filter(s => s.a > .003).length, vai: v => { run = false; t = v; ui(); caption(); pose(0); gl.render(scene, cam); }, fine: END, accordo: () => { wake(); STR.forEach((s, i) => pluck(i, .8, FREQ[i], i * .05)); }, gira: v => { yaw = v; } };
+window.violino = { note: () => [coda.length, turno], vibra: () => STR.filter(s => s.a > .003).length, vai: v => { run = false; t = v; ui(); caption(); pose(0); gl.render(scene, cam); }, fine: END, accordo: () => { wake(); STR.forEach((s, i) => pluck(i, .8, FREQ[i], i * .05)); }, gira: v => { yaw = v; } };
 size(); ui(); document.body.classList.add('pronto'); if (!window.PROVA) requestAnimationFrame(n => { last = n; frame(n); });
 })();
